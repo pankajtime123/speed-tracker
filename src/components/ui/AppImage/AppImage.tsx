@@ -10,9 +10,10 @@ import {
 } from 'react-native';
 import AppView, { AppViewProps } from '../AppView/AppView';
 
+import { screenWidth } from '@/src/utils/resizing';
 import Animated from 'react-native-reanimated';
-import { UI_VALUES } from '../../../../../constants/Constants';
-import { COLORS } from '../../../constants/colors';
+
+
 
 const FIGMA_SCREEN_WIDTH = 360;
 
@@ -41,7 +42,7 @@ const AppImage: React.FC<AppImageProps> = ({
   placeholder,
   fallbackSource,
   children,
-  baseWidth = UI_VALUES.screenWid,
+  baseWidth = screenWidth,
   actualWidth,
   actualHeight,
   ...rest
@@ -105,7 +106,7 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: COLORS.background.background_F5F5F5,
+    backgroundColor: "#F5F5F5"
   },
 });
 

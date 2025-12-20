@@ -1,4 +1,5 @@
 import MainScreen from '@/src/screens/MainScreen/MainScreen';
+import SpeedTrackerScreen from '@/src/screens/SpeedTrackerScreen/SpeedTrackerScreen';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import React, { useEffect, useState } from 'react';
 import { useInternetAvailability } from '../../hooks/appConfigs/useInternetAvailability';
@@ -39,6 +40,10 @@ export default function RootStack() {
       <Stack.Screen
         name={RootStackScreens.SplashScreen}
         component={SplashScreen}
+      />
+      <Stack.Screen
+        name={RootStackScreens.SpeedTracker}
+        component={SpeedTrackerScreen}
       />
     </Stack.Navigator>
   );

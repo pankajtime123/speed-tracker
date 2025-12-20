@@ -58,9 +58,29 @@ export default {
       package: selectedEnvironment.package,
       versionCode,
       permissions: [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
         "ACCESS_NETWORK_STATE",
+        "CAMERA",
+        "RECORD_AUDIO",
+        "INTERNET",
+        "READ_EXTERNAL_STORAGE",
+        "SYSTEM_ALERT_WINDOW",
+        "VIBRATE",
+        "WRITE_EXTERNAL_STORAGE"
       ],
      
+    },
+    ios: {
+      newArchEnabled: true,
+      supportsTablet: false,
+      bundleIdentifier: selectedEnvironment.package,
+      buildNumber: versionNumber,
+      infoPlist: {
+        NSCameraUsageDescription: "This app needs access to your camera to track speed.",
+        NSMicrophoneUsageDescription: "This app needs access to your microphone.",
+      },
+
     },
     web: {
       bundler: "metro",
@@ -83,12 +103,20 @@ export default {
         "expo-build-properties",
         {
           android: {
+            minSdkVersion: 26,
             enableProguardInReleaseBuilds: true,
             enableShrinkResourcesInReleaseBuilds: true
           }
         }
       ],
-      "expo-font",  
+      "expo-font",
+      [
+        "react-native-vision-camera",
+        {
+          enableMicrophonePermission: true,
+          enableCodeScanner: true
+        }
+      ]
     ],
     experiments: {
       typedRoutes: true

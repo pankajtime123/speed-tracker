@@ -13,7 +13,8 @@ type RootStackParamsList = {
   RoughScreen: undefined;
   SplashScreen: undefined;
   IntroScreen: undefined
-  MainScreen: undefined
+  MainScreen: undefined;
+  SpeedTracker: undefined;
 };
 
 type RootStackParamList = keyof RootStackParamsList;
@@ -32,5 +33,6 @@ export const RootStackScreens: { [K in RootStackParamList]: K } = {
   RoughScreen: 'RoughScreen',
   SplashScreen: 'SplashScreen',
   IntroScreen: 'IntroScreen', 
-  MainScreen: 'MainScreen'
+  MainScreen: 'MainScreen',
+  SpeedTracker: 'SpeedTracker'
 };

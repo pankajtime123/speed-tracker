@@ -8,7 +8,6 @@ import Animated, {
   useSharedValue,
   withSpring,
 } from 'react-native-reanimated';
-import { COLORS } from '../../../constants/colors';
 
 const APressable = Animated.createAnimatedComponent(Pressable);
 
@@ -59,7 +58,7 @@ const AppPressable: React.FC<AppPressableProps> = ({
   style,
   center = false,
   loader,
-  loaderColor = COLORS.common.white,
+  loaderColor = '#fff',
   loaderSize = 25,
   ...rest
 }) => {
