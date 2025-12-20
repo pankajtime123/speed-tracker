@@ -1,5 +1,6 @@
 import MainScreen from '@/src/screens/MainScreen/MainScreen';
-import SpeedTrackerScreen from '@/src/screens/SpeedTrackerScreen/SpeedTrackerScreen';
+
+import SpeedTrackerScreen from '@/src/features/speedTracker/screens/SpeedTrackerScreen';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import React, { useEffect, useState } from 'react';
 import { useInternetAvailability } from '../../hooks/appConfigs/useInternetAvailability';

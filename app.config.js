@@ -91,6 +91,13 @@ export default {
       "expo-secure-store",
       "expo-router",
       [
+        "react-native-fast-tflite",
+        {
+          "enableCoreMLDelegate": true,
+          "enableAndroidGpuLibraries": true
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           image: "./assets/images/adaptive-icon.png",
