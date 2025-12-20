@@ -1,56 +1,76 @@
+import { PaintStyle, Skia } from '@shopify/react-native-skia'
 import React from 'react'
 import { useTensorflowModel } from 'react-native-fast-tflite'
-import { Camera, useCameraDevice, useFrameProcessor } from 'react-native-vision-camera'
+import { Camera, useCameraDevice, useSkiaFrameProcessor } from 'react-native-vision-camera'
 import { useResizePlugin } from 'vision-camera-resize-plugin'
 
 const SpeedTrackerScreen = () => {
-   const objectDetection = useTensorflowModel(require('../../assets/models/yolov5.tflite'))
+  const objectDetection = useTensorflowModel(require('../../../../assets/models/yolov5.tflite'))
 
-   const model =
-  objectDetection.state === 'loaded' ? objectDetection.model : undefined
+  const model =
+    objectDetection.state === 'loaded' ? objectDetection.model : undefined
 
-const { resize } = useResizePlugin()
+  const { resize } = useResizePlugin()
 
-   const frameProcessor = useFrameProcessor(
-  (frame) => {
-    'worklet'
-    if (model == null) return
+  const frameProcessor = useSkiaFrameProcessor(
+    (frame) => {
+      'worklet'
+      if (frame == null) return
+      const fw = frame.width
+      const fh = frame.height
 
-    // 1. Resize 4k Frame to 192x192x3 using vision-camera-resize-plugin
-    const resized = resize(frame, {
-      scale: {
-        width: 192,
-        height: 192,
-      },
-      pixelFormat: 'rgb',
-      dataType: 'uint8',
-    })
+      frame.render()
+      if (model == null) return
 
-    // 2. Run model with given input buffer synchronously
-    const outputs = model.runSync([resized])
+      try {
+        const resized = resize(frame, {
+          scale: {
+            width: 192,
+            height: 192,
+          },
+          pixelFormat: 'rgb',
+          dataType: 'uint8',
+        })
 
-    // 3. Interpret outputs accordingly
-    const detection_boxes = outputs[0]
-    const detection_classes = outputs[1]
-    const detection_scores = outputs[2]
-    const num_detections = outputs[3]
-    console.log(`Detected ${num_detections[0]} objects!`)
+        if (resized == null || model == null) return
 
-    for (let i = 0; i < detection_boxes.length; i += 4) {
-      const confidence = detection_scores[i / 4]
-      if (confidence > 0.7) {
-        // 4. Draw a red box around the detected object!
-        const left = detection_boxes[i]
-        const top = detection_boxes[i + 1]
-        const right = detection_boxes[i + 2]
-        const bottom = detection_boxes[i + 3]
-        const rect = SkRect.Make(left, top, right, bottom)
-        canvas.drawRect(rect, SkColors.Red)
+        const outputs = model.runSync([resized])
+        if (!outputs || outputs.length < 4) return
+
+        const detection_boxes = outputs[0]
+        const detection_scores = outputs[2]
+        const num_detections = outputs[3]
+
+        if (!detection_boxes || !detection_scores || !num_detections) return
+
+      // num_detections[0] is often a float in TFLite, convert to int
+      const count = Math.min(Math.floor(Number(num_detections[0] ?? 0)), 10)
+
+      for (let i = 0; i < count; i++) {
+        const confidence = detection_scores[i]
+        if (confidence > 0.5) {
+          const idx = i * 4
+          const left = Number(detection_boxes[idx] ?? 0) * fw
+          const top = Number(detection_boxes[idx + 1] ?? 0) * fh
+          const right = Number(detection_boxes[idx + 2] ?? 0) * fw
+          const bottom = Number(detection_boxes[idx + 3] ?? 0) * fh
+
+          const rect = Skia.XYWHRect(left, top, right - left, bottom - top)
+
+          const paint = Skia.Paint()
+          paint.setColor(Skia.Color('red'))
+          paint.setStrokeWidth(3)
+          paint.setStyle(PaintStyle.Stroke)
+
+          frame.drawRect(rect, paint)
+        }
       }
-    }
-  },
-  [model]
-)
+      } catch (e) {
+        console.error('Frame Processor Error:', e)
+      }
+    },
+    [model]
+  )
 
   const device = useCameraDevice('back')
 
@@ -62,6 +82,7 @@ const { resize } = useResizePlugin()
       device={device}
       isActive={true}
       frameProcessor={frameProcessor}
+      pixelFormat="yuv"
     />
   )
 }
